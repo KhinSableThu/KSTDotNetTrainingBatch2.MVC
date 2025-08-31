@@ -119,6 +119,7 @@
     <table class="table">
       <thead>
         <tr>
+          <th scope="col"></th>
           <th scope="col">#</th>
           <th scope="col">Product Code</th>
           <th scope="col">Product Name</th>
@@ -133,9 +134,9 @@
   </main>
   <script>
 
-     $(document).ready(function () {
-            loadData();
-        })
+    $(document).ready(function () {
+      loadData();
+    })
 
     function loadData() {
       let productdata = localStorage.getItem("Products");
@@ -152,8 +153,11 @@
         //console.log({ item });
 
         row += `<tr>
-       
-      <td>${i + 1}</td>
+       <td>
+        <button data-pid="${item.ProductID}" type="button" class="btn btn-warning btn-Edit">Edit</button>
+        <button type="button" class="btn btn-danger">Delete</button>
+</td>
+      <th scope="row">${i + 1}</th>
       <td>${item.ProductCode}</td>
       <td>${item.ProductName}</td>
       <td>${item.Price}</td>
@@ -162,8 +166,40 @@
 
 
       $('#tbData').html(row);
+      blindEdit();
     }
+    function blindEdit() {
+      $(".btn-Edit").click(function () {
+        const Productid = $(this).data('pid');
+        // console.log(Productid);
+        let lst = getProductData();
+        let result = lst.filter(x => x.ProductID == Productid);
+        console.log(result);
+        if (result.length == 0) {
+          //no data found
+          return;
+        }
+        else {
+          let item = result[0];
+          $('#txtProductCode').val(item.ProductCode);
+          $('#txtProductName').val(item.ProductName);
+          $('#txtPrice').val(item.Price);
+        }
+      })
+    }
+    function getProductData() {
+      let productdata = localStorage.getItem("Products");
 
+      let products = [];
+      if (productdata == null) {
+        products = [];
+      }
+      else {
+        products = JSON.parse(productdata);
+      }
+      return products;
+
+    }
     $('#btnSave').click(function () {
       //alert("Hello");
       const productCode = $('#txtProductCode').val();
@@ -179,8 +215,9 @@
       else {
         products = JSON.parse(productdata);
       }
-
+      let id = generateUUID();
       let productItem = {
+        ProductID: id,
         ProductCode: productCode,
         ProductName: productName,
         Price: price
@@ -202,9 +239,19 @@
       $('#txtProductCode').val('');
       $('#txtProductName').val('');
       $('#txtPrice').val('');
-       loadData();
+      loadData();
       $('#txtProductCode').focus();
     }
+
+
+    function generateUUID() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0,
+          v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
   </script>
 </body>
 
